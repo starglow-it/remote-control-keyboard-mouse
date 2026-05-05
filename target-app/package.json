@@ -1,0 +1,29 @@
+{
+  "name": "remote-input-target-app",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"npm:watch\" \"npm:start\"",
+    "watch": "concurrently -k \"npm:watch:main\" \"npm:watch:renderer\" \"npm:watch:static\"",
+    "watch:main": "esbuild src/main.ts --bundle --platform=node --external:electron --outfile=dist/main.js --sourcemap --watch",
+    "watch:renderer": "esbuild src/renderer/renderer.ts --bundle --platform=node --external:electron --external:@nut-tree-fork/nut-js --outfile=dist/renderer.js --sourcemap --watch",
+    "watch:static": "node scripts/copy-static.js --watch",
+    "start": "wait-on dist/main.js dist/index.html dist/renderer.js && electron .",
+    "build": "npm run build:main && npm run build:renderer && npm run build:static",
+    "build:main": "esbuild src/main.ts --bundle --platform=node --external:electron --outfile=dist/main.js --sourcemap",
+    "build:renderer": "esbuild src/renderer/renderer.ts --bundle --platform=node --external:electron --external:@nut-tree-fork/nut-js --outfile=dist/renderer.js --sourcemap",
+    "build:static": "node scripts/copy-static.js"
+  },
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.6",
+    "electron": "^30.0.9"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.0",
+    "esbuild": "^0.25.0",
+    "wait-on": "^8.0.2",
+    "typescript": "^5.7.2"
+  }
+}

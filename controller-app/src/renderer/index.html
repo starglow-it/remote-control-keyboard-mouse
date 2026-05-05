@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'; style-src 'self' 'unsafe-inline'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Controller</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 16px; }
+      label { display: block; margin-top: 12px; font-size: 12px; opacity: 0.8; }
+      input { width: 100%; padding: 8px; font-size: 14px; }
+      button { padding: 10px 12px; margin-right: 8px; }
+      .row { margin-top: 12px; }
+      #status { margin-top: 12px; font-weight: 600; }
+      #sendStatus { margin-top: 6px; }
+      #capture {
+        margin-top: 14px;
+        border: 2px dashed #999;
+        border-radius: 10px;
+        padding: 16px;
+        height: 220px;
+        user-select: none;
+      }
+      #capture.active { border-color: #0a7; background: rgba(0,170,120,0.08); }
+      .hint { font-size: 12px; opacity: 0.85; margin-top: 8px; line-height: 1.35; }
+      code { background: #f2f2f2; padding: 1px 4px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h2>Remote Input Controller</h2>
+
+    <label>Server WebSocket URL</label>
+    <input id="url" placeholder="ws://localhost:8080" />
+
+    <label>Pairing key</label>
+    <input id="key" placeholder="shared-secret" />
+
+    <div class="row">
+      <button id="connect">CONNECT</button>
+      <button id="disconnect" disabled>DISCONNECT</button>
+    </div>
+
+    <div id="status">Disconnected</div>
+    <div id="sendStatus">Sending: OFF (press F8)</div>
+
+    <div id="capture">
+      <div><strong>Capture Area</strong></div>
+      <div class="hint">
+        When Sending is <strong>ON</strong>, click here to lock the pointer and send relative mouse movement.
+        Press <code>Esc</code> to release pointer lock.
+      </div>
+      <div class="hint">
+        Toggle Sending: <code>F8</code>
+      </div>
+    </div>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>
