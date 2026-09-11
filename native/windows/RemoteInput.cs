@@ -17,6 +17,7 @@ class RemoteInput : NativeWindow {
     static long lastRead=DateTime.UtcNow.Ticks;
     static RemoteInput instance;
     bool captureMode, enabled, pending, closing;
+    POINT targetCursor;
     IntPtr keyboardHook, mouseHook;
     HookProc keyboardProc, mouseProc;
     readonly HashSet<int> physical=new HashSet<int>(), swallowed=new HashSet<int>();
@@ -60,6 +61,7 @@ class RemoteInput : NativeWindow {
     }
     RemoteInput(bool capture) {
         captureMode=capture;
+        GetCursorPos(out targetCursor);
         CreateHandle(new CreateParams{Caption="Remote Input native worker",Parent=new IntPtr(-3)});
         if(capture) {
             keyboardProc=Keyboard;mouseProc=Mouse;
@@ -169,10 +171,10 @@ class RemoteInput : NativeWindow {
         }
         var mouse=new INPUT{type=0};
         if(type=="move") {
-            POINT p;if(!GetCursorPos(out p))throw new Exception();
-            long x=(long)p.x+N(e,"dx"),y=(long)p.y+N(e,"dy");
+            long x=(long)targetCursor.x+N(e,"dx"),y=(long)targetCursor.y+N(e,"dy");
             int left=GetSystemMetrics(76),top=GetSystemMetrics(77),width=GetSystemMetrics(78),height=GetSystemMetrics(79);
-            mouse.u.mouse=new MOUSEINPUT{dx=(int)((Math.Max(left,Math.Min(left+width-1,x))-left)*65535/Math.Max(1,width-1)),dy=(int)((Math.Max(top,Math.Min(top+height-1,y))-top)*65535/Math.Max(1,height-1)),flags=0x8000|0x4000|1|0x2000};
+            targetCursor=new POINT{x=(int)Math.Max(left,Math.Min(left+width-1,x)),y=(int)Math.Max(top,Math.Min(top+height-1,y))};
+            mouse.u.mouse=new MOUSEINPUT{dx=(int)(((long)targetCursor.x-left)*65535/Math.Max(1,width-1)),dy=(int)(((long)targetCursor.y-top)*65535/Math.Max(1,height-1)),flags=0x8000|0x4000|1|0x2000};
             Send(mouse);
         } else if(type=="button") {
             int b=N(e,"button");bool down=B(e,"down");if(down)heldButtons.Add(b);else heldButtons.Remove(b);
@@ -188,6 +190,7 @@ class RemoteInput : NativeWindow {
         foreach(var e in keys){e["down"]=false;try{Inject(e);}catch{}}
         var buttons=new List<int>(heldButtons);heldButtons.Clear();
         foreach(int b in buttons)try{Inject(D("type","button","button",b,"down",false));}catch{}
+        GetCursorPos(out targetCursor);
     }
     void Cleanup() {
         if(closing)return;closing=true;enabled=false;pending=false;timer.Stop();

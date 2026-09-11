@@ -45,6 +45,8 @@ let extendedKeys: [Int: CGKeyCode] = [0x1C:76, 0x1D:62, 0x35:75, 0x38:61, 0x47:1
     0x4B:123, 0x4D:124, 0x4F:119, 0x50:125, 0x51:121, 0x52:114, 0x53:117, 0x5B:55, 0x5C:54, 0x5D:110]
 let specialKeys: [Int: CGKeyCode] = [0x5B:55, 0x5C:54, 0x5D:110, 0x2C:105, 0x91:107, 0x13:113,
     0x7C:105, 0x7D:107, 0x7E:113, 0x7F:106, 0x80:64, 0x81:79, 0x82:80, 0x83:90]
+// Num Lock off produces navigation VKs from non-extended keypad scan codes.
+let navigationKeys: [Int: CGKeyCode] = [0x21:116,0x22:121,0x23:119,0x24:115,0x25:123,0x26:126,0x27:124,0x28:125,0x2D:114,0x2E:117]
 let mediaKeys: [Int: Int] = [0xAD:7, 0xAE:1, 0xAF:0, 0xB0:17, 0xB1:18, 0xB3:16]
 func postMedia(_ code: Int, _ down: Bool) {
     if down { mediaHeld.insert(code) } else { mediaHeld.remove(code) }
@@ -126,7 +128,7 @@ func apply(_ e: [String: Any]) {
         let vk = e["vk"] as? Int ?? 0, scan = e["scan"] as? Int ?? 0
         let extended = e["extended"] as? Bool ?? false
         if let code = mediaKeys[vk] { postMedia(code, down); return }
-        if let code = specialKeys[vk] ?? (extended ? extendedKeys[scan] : scanKeys[scan]) { postKey(code, down) }
+        if let code = specialKeys[vk] ?? navigationKeys[vk] ?? (extended ? extendedKeys[scan] : scanKeys[scan]) { postKey(code, down) }
     } else if type == "move" {
         let dx = e["dx"] as? Int ?? 0, dy = e["dy"] as? Int ?? 0
         // Maintain one session cursor. CGEventPost is asynchronous: re-reading it
