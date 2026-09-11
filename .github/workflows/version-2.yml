@@ -1,0 +1,55 @@
+name: Version 2 checks and desktop builds
+on:
+  push:
+    branches: [version-2]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:native
+      - name: Package target
+        run: npx electron-builder --projectDir target-app --publish never
+      - name: Package Windows controller
+        if: runner.os == 'Windows'
+        run: npx electron-builder --projectDir controller-app --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Remote-Input-v2-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            target-app/release/*.zip
+            target-app/release/*.exe
+            controller-app/release/*.exe
+          if-no-files-found: error

@@ -1,0 +1,27 @@
+{
+  "name": "remote-input-v2",
+  "version": "2.0.0",
+  "private": true,
+  "workspaces": [
+    "server",
+    "controller-app",
+    "target-app"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "build:native": "node scripts/build-native.mjs",
+    "pack:controller": "npm run build && npm run build:native && electron-builder --projectDir controller-app",
+    "pack:target": "npm run build && npm run build:native && electron-builder --projectDir target-app"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/ws": "^8.18.0",
+    "electron": "42.11.3",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

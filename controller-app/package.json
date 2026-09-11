@@ -1,28 +1,46 @@
 {
   "name": "remote-input-controller-app",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "main": "dist/main.js",
   "scripts": {
-    "dev": "concurrently -k \"npm:watch\" \"npm:start\"",
-    "watch": "concurrently -k \"npm:watch:main\" \"npm:watch:renderer\" \"npm:watch:static\"",
-    "watch:main": "esbuild src/main.ts --bundle --platform=node --external:electron --outfile=dist/main.js --sourcemap --watch",
-    "watch:renderer": "esbuild src/renderer/renderer.ts --bundle --platform=browser --outfile=dist/renderer.js --sourcemap --watch",
-    "watch:static": "node scripts/copy-static.js --watch",
-    "start": "wait-on dist/main.js dist/index.html dist/renderer.js && electron .",
-    "build": "npm run build:main && npm run build:renderer && npm run build:static",
-    "build:main": "esbuild src/main.ts --bundle --platform=node --external:electron --outfile=dist/main.js --sourcemap",
-    "build:renderer": "esbuild src/renderer/renderer.ts --bundle --platform=browser --outfile=dist/renderer.js --sourcemap",
-    "build:static": "node scripts/copy-static.js"
+    "build": "node ../scripts/build.mjs controller-app",
+    "start": "electron .",
+    "dev": "npm run build && npm start"
   },
   "dependencies": {
-    "electron": "^30.0.9"
+    "ws": "^8.18.0"
   },
-  "devDependencies": {
-    "@types/node": "^22.10.2",
-    "concurrently": "^9.1.0",
-    "esbuild": "^0.25.0",
-    "wait-on": "^8.0.2",
-    "typescript": "^5.7.2"
+  "build": {
+    "appId": "it.starglow.remoteinput.controller",
+    "productName": "Remote Input Controller",
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "native-bin",
+        "to": "native-bin"
+      }
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "category": "public.app-category.utilities",
+      "extendInfo": {
+        "LSUIElement": false
+      }
+    },
+    "asar": true
   }
 }

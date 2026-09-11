@@ -1,59 +1,17 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self'; style-src 'self' 'unsafe-inline'" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Controller</title>
-    <style>
-      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 16px; }
-      label { display: block; margin-top: 12px; font-size: 12px; opacity: 0.8; }
-      input { width: 100%; padding: 8px; font-size: 14px; }
-      button { padding: 10px 12px; margin-right: 8px; }
-      .row { margin-top: 12px; }
-      #status { margin-top: 12px; font-weight: 600; }
-      #sendStatus { margin-top: 6px; }
-      #capture {
-        margin-top: 14px;
-        border: 2px dashed #999;
-        border-radius: 10px;
-        padding: 16px;
-        height: 220px;
-        user-select: none;
-      }
-      #capture.active { border-color: #0a7; background: rgba(0,170,120,0.08); }
-      .hint { font-size: 12px; opacity: 0.85; margin-top: 8px; line-height: 1.35; }
-      code { background: #f2f2f2; padding: 1px 4px; border-radius: 4px; }
-    </style>
-  </head>
-  <body>
-    <h2>Remote Input Controller</h2>
-
-    <label>Server WebSocket URL</label>
-    <input id="url" placeholder="ws://localhost:8080" />
-
-    <label>Pairing key</label>
-    <input id="key" placeholder="shared-secret" />
-
-    <div class="row">
-      <button id="connect">CONNECT</button>
-      <button id="disconnect" disabled>DISCONNECT</button>
-    </div>
-
-    <div id="status">Disconnected</div>
-    <div id="sendStatus">Sending: OFF (press F8)</div>
-
-    <div id="capture">
-      <div><strong>Capture Area</strong></div>
-      <div class="hint">
-        When Sending is <strong>ON</strong>, click here to lock the pointer and send relative mouse movement.
-        Press <code>Esc</code> to release pointer lock.
-      </div>
-      <div class="hint">
-        Toggle Sending: <code>F8</code>
-      </div>
-    </div>
-
-    <script src="./renderer.js"></script>
-  </body>
-</html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'">
+<title>Remote Input Controller · v2</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui,sans-serif;margin:28px;background:#f4f7fa;color:#172333}h1{font-size:25px;margin-bottom:5px}p{line-height:1.5;color:#516172}label{display:block;margin:16px 0 6px;font-weight:600}input{width:100%;padding:12px;border:1px solid #a9b7c6;border-radius:7px;font:inherit}button{padding:11px 17px;border:0;border-radius:7px;background:#165dbe;color:white;font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:default}.buttons{display:flex;gap:10px;margin-top:16px}#disconnect{background:#586777}#status{font-weight:600;margin-top:22px}#latency{font-size:13px;min-height:20px;margin-top:5px}details{margin-top:23px}summary{cursor:pointer}.active{background:#e7f5ed}.hint{font-size:13px}#settings-status{margin-left:10px}
+</style></head><body>
+<h1>Remote Input <small>v2</small></h1><p>Connect to your computer with its UID.</p>
+<label for="uid">Target UID</label><input id="uid" spellcheck="false" autocomplete="off" placeholder="Paste UID from the target menu">
+<div class="buttons"><button id="connect">Connect</button><button id="disconnect" disabled>Disconnect</button><button id="capture" disabled>Start control</button></div>
+<div id="status" role="status">Disconnected</div><div id="latency"></div>
+<p class="hint"><b>Ctrl + Alt + F12</b> starts or pauses control. <b>Ctrl + Alt + Esc</b> releases control immediately.<br>Windows key → Mac Command. Alt → Option. Ctrl → Control.<br>Other function keys and Esc go to the target.</p>
+<details id="settings"><summary>Connection settings (saved once)</summary>
+<label for="url">VPS address</label><input id="url" placeholder="wss://remote.example.com">
+<label for="key">VPS pairing key</label><input id="key" type="password" autocomplete="off">
+<div class="buttons"><button id="save">Save settings</button><span id="settings-status" role="status"></span></div></details>
+<script src="renderer.js"></script></body></html>
